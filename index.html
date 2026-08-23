@@ -354,15 +354,23 @@ section.chapter:last-of-type { border-bottom: none; }
 .actors-graph .flow.veto { stroke: var(--rouge); stroke-width: 1.8; stroke-dasharray: 7 3; }
 .actors-graph .flow-lbl {
   fill: var(--ink-mid);
-  font-family: var(--f-mono); font-size: 9.5px; letter-spacing: 0.04em;
+  font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.04em;
   pointer-events: none;
+  /* halo crème derrière le texte pour couper les flèches croisées */
+  paint-order: stroke fill;
+  stroke: var(--paper-alt);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .actors-graph .flow-lbl.veto { fill: var(--rouge); font-weight: 600; }
 .actors-graph .flow-lbl.audit { fill: var(--or); }
-.actors-graph .flow-bg {
-  fill: var(--paper-alt);
-  pointer-events: none;
+.actors-graph .node .node-name {
+  paint-order: stroke fill;
+  stroke: var(--paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
+.actors-graph .node.active .node-name { stroke: none; }
 
 .actors-graph.has-selection .flow { opacity: 0.12; }
 .actors-graph.has-selection .flow-lbl { opacity: 0.15; }
@@ -388,6 +396,51 @@ section.chapter:last-of-type { border-bottom: none; }
 .actors-legacy-hidden { display: none; }
 .actors-grid {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+}
+
+/* ---- Mobile modal (bottom sheet) for actor panel ---- */
+.actor-panel-close {
+  display: none;
+  position: absolute; top: 12px; right: 14px;
+  background: rgba(245,241,232,0.15); color: #F5F1E8;
+  border: none; width: 34px; height: 34px; border-radius: 50%;
+  font-size: 22px; line-height: 1; cursor: pointer; padding: 0;
+  z-index: 2;
+}
+.actor-panel-close:hover { background: rgba(245,241,232,0.28); }
+.actor-panel-backdrop { display: none; }
+
+@keyframes plf-slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes plf-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 900px) {
+  .actors-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+  /* Hide panel until user taps an actor */
+  .actor-panel {
+    position: fixed !important;
+    left: 0; right: 0; bottom: 0; top: auto;
+    max-height: 85vh; overflow-y: auto;
+    z-index: 200;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -10px 34px rgba(0,0,0,0.4);
+    transform: translateY(100%);
+    transition: transform 220ms ease-out;
+    padding-top: 52px;
+  }
+  .actor-panel.mobile-open {
+    transform: translateY(0);
+    animation: plf-slide-up 260ms ease-out;
+  }
+  .actor-panel-close { display: block; }
+  .actor-panel-backdrop.on {
+    display: block; position: fixed; inset: 0;
+    background: rgba(8,12,22,0.55); z-index: 150;
+    animation: plf-fade-in 200ms ease-out;
+  }
+  body.plf-modal-open { overflow: hidden; }
 }
 .actor-tile {
   background: var(--paper); color: var(--ink);
@@ -1004,9 +1057,9 @@ footer.page ul strong { color: var(--marine); display: block; margin-bottom: 4px
             <path class="flow normal" data-from="5" data-to="6" d="M 155 480 L 295 480" marker-end="url(#arr-marine)"/>
             <text class="flow-lbl" data-from="5" data-to="6" x="180" y="474">légistique</text>
 
-            <!-- F9: Conseil d'État (6) → Conseil des ministres (8, 900,480) -->
-            <path class="flow normal" data-from="6" data-to="8" d="M 405 480 L 845 480" marker-end="url(#arr-marine)"/>
-            <text class="flow-lbl" data-from="6" data-to="8" x="600" y="474">avis · texte finalisé</text>
+            <!-- F9: Conseil d'État (6) → Conseil des ministres (8, 900,480), passe sous HCFP -->
+            <path class="flow normal" data-from="6" data-to="8" d="M 405 490 Q 620 530 845 490" marker-end="url(#arr-marine)"/>
+            <text class="flow-lbl" data-from="6" data-to="8" x="580" y="522">avis · texte finalisé</text>
 
             <!-- A1: HCFP (7, 600,480) → PM (2) — avis macro public (or) -->
             <path class="flow audit" data-from="7" data-to="2" d="M 600 460 Q 570 340 615 220" marker-end="url(#arr-or)"/>
@@ -1022,26 +1075,26 @@ footer.page ul strong { color: var(--marine); display: block; margin-bottom: 4px
 
             <!-- ============ VETOS (rouge) ============ -->
 
-            <!-- V1: Assemblée (9) → PM (2) — MOTION DE CENSURE -->
-            <path class="flow veto" data-from="9" data-to="2" d="M 295 605 Q 220 400 545 210" marker-end="url(#arr-rouge)"/>
-            <text class="flow-lbl veto" data-from="9" data-to="2" x="150" y="415">MOTION DE CENSURE</text>
+            <!-- V1: Assemblée (9) → PM (2) — MOTION DE CENSURE, arc large à gauche -->
+            <path class="flow veto" data-from="9" data-to="2" d="M 250 605 Q 60 380 495 200" marker-end="url(#arr-rouge)"/>
+            <text class="flow-lbl veto" data-from="9" data-to="2" x="35" y="405">MOTION DE CENSURE</text>
 
             <!-- V2: AN + Sénat → Conseil constitutionnel (11, 550,760) — saisine -->
             <path class="flow veto" data-from="9" data-to="11" d="M 380 640 Q 440 710 500 745" marker-end="url(#arr-rouge)"/>
             <text class="flow-lbl veto" data-from="9" data-to="11" x="360" y="705">saisine 60 parl.</text>
             <path class="flow veto" data-from="10" data-to="11" d="M 720 640 Q 660 710 605 745" marker-end="url(#arr-rouge)"/>
 
-            <!-- V3: Conseil constitutionnel (11) → texte (représenté vers Conseil des ministres 8) — CENSURE -->
-            <path class="flow veto" data-from="11" data-to="8" d="M 600 745 Q 780 620 890 500" marker-end="url(#arr-rouge)"/>
-            <text class="flow-lbl veto" data-from="11" data-to="8" x="730" y="670">censure articles</text>
+            <!-- V3: Conseil constitutionnel (11) → texte (représenté vers Conseil des ministres 8) — CENSURE, contourne par la droite -->
+            <path class="flow veto" data-from="11" data-to="8" d="M 670 760 Q 1080 720 940 508" marker-end="url(#arr-rouge)"/>
+            <text class="flow-lbl veto" data-from="11" data-to="8" x="1020" y="695">censure articles</text>
 
-            <!-- V4: Président (12) → AN (9) — dissolution -->
-            <path class="flow veto" data-from="12" data-to="9" d="M 900 90 Q 1050 350 405 620" marker-end="url(#arr-rouge)"/>
-            <text class="flow-lbl veto" data-from="12" data-to="9" x="1000" y="360">DISSOLUTION</text>
+            <!-- V4: Président (12) → AN (9) — dissolution, arc large à droite -->
+            <path class="flow veto" data-from="12" data-to="9" d="M 1020 90 Q 1180 400 460 610" marker-end="url(#arr-rouge)"/>
+            <text class="flow-lbl veto" data-from="12" data-to="9" x="1085" y="330">DISSOLUTION</text>
 
-            <!-- V5: Commission UE (0) → Bercy (4) — procédure déficit excessif -->
-            <path class="flow veto" data-from="0" data-to="4" d="M 195 90 Q 500 220 700 315" marker-end="url(#arr-rouge)"/>
-            <text class="flow-lbl veto" data-from="0" data-to="4" x="450" y="200">procédure déficit excessif</text>
+            <!-- V5: Commission UE (0) → Bercy (4) — procédure déficit excessif, contourne par la gauche -->
+            <path class="flow veto" data-from="0" data-to="4" d="M 100 90 Q 60 250 700 315" marker-end="url(#arr-rouge)"/>
+            <text class="flow-lbl veto" data-from="0" data-to="4" x="60" y="210">procédure déficit excessif</text>
           </g>
 
           <!-- ============ NODES ============ -->
@@ -1218,7 +1271,7 @@ footer.page ul strong { color: var(--marine); display: block; margin-bottom: 4px
       </div>
 
       <div class="sim-cta">
-        <a href="https://www.assemblee-nationale.fr/dyn/deputes" target="_blank" rel="noreferrer" class="primary">→ ÉCRIRE À MON DÉPUTÉ</a>
+        <a href="https://www.assemblee-nationale.fr/dyn/vos-deputes/carte-departements" target="_blank" rel="noreferrer" class="primary">→ ÉCRIRE À MON DÉPUTÉ</a>
         <a href="https://www.senat.fr/senateurs/senatl.html" target="_blank" rel="noreferrer" class="secondary">→ TROUVER MON SÉNATEUR</a>
       </div>
     </div>
@@ -1282,12 +1335,12 @@ footer.page ul strong { color: var(--marine); display: block; margin-bottom: 4px
       defends:"Ses agents, ses politiques publiques, sa marge d'action.", fears:"Un rabot uniforme qui ampute une politique visible.",
       when:"Conférences budgétaires bilatérales (mai-juin), arbitrages en juillet.",
       quote:"Les demandes cumulent >30 Md€ dont 24 Md€ de dépenses nouvelles et 23 000 créations de postes.", quoteSrc:"Note Direction du Budget, mai 2026" }},
-    { num:"05", name:"Direction du Budget · Bercy", role:"négociateur", roleLabel:"NÉGO. TECHNIQUE", blurb:"Ingénierie du PLF, contre-pouvoir technique.",
+    { num:"05", name:"Direction du Budget · Bercy", shortName:"Direction du Budget", role:"négociateur", roleLabel:"NÉGO. TECHNIQUE", blurb:"Ingénierie du PLF, contre-pouvoir technique.",
       full:{ role:"Rédige matériellement le PLF, chiffre les mesures, tient la plume des articles. Contre-expertise des demandes ministérielles.",
       defends:"L'équilibre des comptes et la crédibilité macroéconomique.", fears:"Une trajectoire de dépenses insoutenable.",
       when:"Toute l'année. Pic mai-septembre.",
       quote:"Chaque euro de dépense nouvelle doit être gagé.", quoteSrc:"Doctrine constante depuis 2017" }},
-    { num:"06", name:"SGG · Secrétariat général du Gouvernement", role:"valideur", roleLabel:"VALIDEUR", blurb:"Vérifie la légistique et prépare le passage en conseil.",
+    { num:"06", name:"SGG · Secrétariat général du Gouvernement", shortName:"SGG", role:"valideur", roleLabel:"SGG · VALIDEUR", blurb:"Vérifie la légistique et prépare le passage en conseil.",
       full:{ role:"Coordonne la rédaction juridique, prépare le passage en Conseil d'État puis en Conseil des ministres.",
       defends:"La qualité juridique et la sécurité constitutionnelle du texte.", fears:"Une censure du Conseil constitutionnel pour cavaliers budgétaires.",
       when:"Août-septembre, en amont du Conseil des ministres.",
@@ -1297,7 +1350,7 @@ footer.page ul strong { color: var(--marine); display: block; margin-bottom: 4px
       defends:"La rigueur juridique et la hiérarchie des normes.", fears:"Des dispositions manifestement inconstitutionnelles.",
       when:"Septembre, juste avant le Conseil des ministres.",
       quote:"L'avis n'est pas public mais lie politiquement l'exécutif.", quoteSrc:"Doctrine du Conseil d'État" }},
-    { num:"08", name:"HCFP · Haut Conseil des finances publiques", role:"contrôleur", roleLabel:"CONTRÔLEUR", blurb:"Juge la sincérité macro des prévisions.",
+    { num:"08", name:"HCFP · Haut Conseil des finances publiques", shortName:"HCFP", role:"contrôleur", roleLabel:"HCFP · CONTRÔLEUR", blurb:"Juge la sincérité macro des prévisions.",
       full:{ role:"Adossé à la Cour des comptes. Se prononce sur la crédibilité des hypothèses de croissance et d'élasticité fiscale du PLF.",
       defends:"Le réalisme des prévisions.", fears:"Un scénario macro sciemment optimiste.",
       when:"Avis rendu en septembre, publié avec le PLF.",
@@ -1317,12 +1370,12 @@ footer.page ul strong { color: var(--marine); display: block; margin-bottom: 4px
       defends:"Les territoires, les collectivités, la stabilité fiscale.", fears:"Un texte trop politisé à quelques mois de la présidentielle.",
       when:"Novembre. CMP en cas de désaccord.",
       quote:"Le Sénat rétablit chaque année les crédits des collectivités.", quoteSrc:"Pratique constante" }},
-    { num:"12", name:"Conseil constitutionnel", role:"valideur", roleLabel:"VALIDEUR", blurb:"Décide de la conformité avant promulgation.",
+    { num:"12", name:"Conseil constitutionnel", shortName:"Conseil constit.", role:"valideur", roleLabel:"VALIDEUR", blurb:"Décide de la conformité avant promulgation.",
       full:{ role:"Saisi par 60 députés ou 60 sénateurs. Censure les cavaliers budgétaires et les dispositions non sincères.",
       defends:"La Constitution et la LOLF.", fears:"Une saisine tardive rendant sa décision non exécutoire à temps.",
       when:"Fin décembre, avant promulgation.",
       quote:"Décision n° 2025-880 DC du 27 décembre 2025 sur le budget 2026.", quoteSrc:"Conseil constitutionnel" }},
-    { num:"13", name:"Président de la République", role:"arbitre", roleLabel:"ARBITRE ULT.", blurb:"Convoque, signe, arbitre en dernier ressort.",
+    { num:"13", name:"Président de la République", shortName:"Président de la République", role:"arbitre", roleLabel:"ARBITRE ULT.", blurb:"Convoque, signe, arbitre en dernier ressort.",
       full:{ role:"Signe la loi promulguée. Peut demander une seconde délibération. Peut dissoudre — décision politique majeure à 6 mois de la présidentielle 2027.",
       defends:"Sa trajectoire personnelle et le calendrier institutionnel.", fears:"Une crise de régime en fin de mandat.",
       when:"Convocations juillet, séminaires, promulgation fin décembre.",
@@ -1640,9 +1693,10 @@ footer.page ul strong { color: var(--marine); display: block; margin-bottom: 4px
       g.setAttribute('aria-label', a.name);
       const cx = pos.x, cy = pos.y;
       const rx = cx - pos.w / 2, ry = cy - pos.h / 2;
+      const displayName = a.shortName || a.name;
       g.innerHTML =
         '<rect class="node-rect" x="' + rx + '" y="' + ry + '" width="' + pos.w + '" height="' + pos.h + '" rx="4"/>' +
-        '<text class="node-name" x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle">' + a.name + '</text>' +
+        '<text class="node-name" x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle">' + displayName + '</text>' +
         '<text class="node-role" x="' + cx + '" y="' + (cy + 14) + '" text-anchor="middle">' + a.roleLabel + ' · ' + a.num + '</text>';
       g.addEventListener('click', function () { selectActor(i); });
       g.addEventListener('keydown', function (ev) {
@@ -1652,12 +1706,40 @@ footer.page ul strong { color: var(--marine); display: block; margin-bottom: 4px
     });
   }
 
+  function ensureBackdrop() {
+    let bd = document.querySelector('.actor-panel-backdrop');
+    if (!bd) {
+      bd = document.createElement('div');
+      bd.className = 'actor-panel-backdrop';
+      bd.addEventListener('click', closeMobilePanel);
+      document.body.appendChild(bd);
+    }
+    return bd;
+  }
+  function openMobilePanel() {
+    if (window.innerWidth > 700) return;
+    actorPanel.classList.add('mobile-open');
+    ensureBackdrop().classList.add('on');
+    document.body.classList.add('plf-modal-open');
+  }
+  function closeMobilePanel() {
+    actorPanel.classList.remove('mobile-open');
+    const bd = document.querySelector('.actor-panel-backdrop');
+    if (bd) bd.classList.remove('on');
+    document.body.classList.remove('plf-modal-open');
+  }
   function selectActor(i) {
     state.selectedActor = i;
     safeSet('plf27_actor', String(i));
     updateGraphHighlight();
     renderPanel();
+    openMobilePanel();
   }
+
+  // Escape to close on mobile
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && actorPanel.classList.contains('mobile-open')) closeMobilePanel();
+  });
 
   function updateGraphHighlight() {
     const sel = state.selectedActor;
@@ -1700,6 +1782,7 @@ footer.page ul strong { color: var(--marine); display: block; margin-bottom: 4px
     actorsSvg.querySelectorAll('.flow').forEach(function (fl) { fl.classList.remove('hi'); });
     actorsSvg.querySelectorAll('.flow-lbl').forEach(function (lb) { lb.classList.remove('hi'); });
     renderPanel();
+    closeMobilePanel();
   }
 
   function renderPanel() {
@@ -1717,6 +1800,7 @@ footer.page ul strong { color: var(--marine); display: block; margin-bottom: 4px
     }
     const a = ACTORS[sel];
     actorPanel.innerHTML =
+      '<button type="button" class="actor-panel-close" aria-label="Fermer la fiche" id="apClose">×</button>' +
       '<div class="ap-head">' +
         '<span class="ap-slot">FICHE ACTEUR · ' + a.num + '/13</span>' +
         '<span class="ap-role">' + a.roleLabel + '</span>' +
@@ -1733,6 +1817,10 @@ footer.page ul strong { color: var(--marine); display: block; margin-bottom: 4px
         '<div class="q">« ' + a.full.quote + ' »</div>' +
         '<div class="src">' + a.full.quoteSrc + '</div>' +
       '</div>';
+    const closeBtn = document.getElementById('apClose');
+    if (closeBtn) closeBtn.addEventListener('click', function () {
+      clearSelection();
+    });
   }
 
   buildNodes();
